@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marcha Imperial V3.2 - Teclado Completo en Español</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        /* --- VARIABLES DE COLOR STAR WARS --- */
+        :root {
+            --sw-yellow: #FFE81F;
+            --sw-yellow-dim: #cca810;
+            --sw-yellow-dark: #332b00;
+            --bg-dark: #050505;
+            --bg-panel: #111;
+        }
+
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 3px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 3px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            gap: 20px;
+        }
+
+        /* --- LOGIN MODAL --- */
+        #login-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            display: flex; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .login-box {
+            background-color: var(--bg-panel); border: 4px solid var(--sw-yellow);
+            box-shadow: 0 0 20px rgba(255, 232, 31, 0.5); padding: 40px;
+            text-align: center; max-width: 500px; width: 90%;
+        }
+        .login-box h2 { color: var(--sw-yellow); line-height: 1.5; }
+        .login-input {
+            width: 100%; padding: 15px; background-color: #000;
+            border: 4px solid #444; color: var(--sw-yellow);
+            font-family: 'Press Start 2P', cursive; font-size: 14px;
+            text-align: center; margin-bottom: 30px;
+        }
+
+        /* --- LAYOUT PRINCIPAL --- */
+        .main-container {
+            display: flex; flex-direction: row; gap: 20px; width: 100%; max-width: 1000px;
+        }
+
+        .panel {
+            background-color: #1a1a1a; border: 4px solid #444; 
+            box-shadow: 4px 4px 0px #000, inset 0 0 15px rgba(255, 232, 31, 0.1);
+            padding: 20px; position: relative;
+        }
+
+        /* Panel Notas */
+        .notes-panel { width: 340px; height: 500px; display: flex; flex-direction: column; }
+        .notes-panel h2 { font-size: 10px; text-align: center; color: var(--sw-yellow); border-bottom: 4px dashed var(--sw-yellow); padding-bottom: 10px; line-height: 1.6; }
+        .notes-scroll { overflow-y: auto; flex-grow: 1; padding-right: 5px; }
+        
+        .notes-grid { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; }
+        
+        /* Divisor de Secciones */
+        .section-divider {
+            color: var(--sw-yellow);
+            text-align: center;
+            font-size: 10px;
+            margin-top: 20px;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 0px #000;
+            letter-spacing: 1px;
+        }
+
+        /* Contenedor de la célula musical (FRASE) */
+        .note-group {
+            display: flex; flex-direction: row; justify-content: space-between;
+            background-color: #111; padding: 6px; border: 2px dashed #555;
+            border-radius: 6px; gap: 5px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+        }
+
+        .note-item {
+            flex: 1; 
+            background-color: #222; border: 2px solid var(--sw-yellow-dim); color: #ccc;
+            padding: 10px 2px; font-size: 9px; text-align: center; transition: 0.1s;
+            cursor: pointer; 
+            display: flex; justify-content: center; align-items: center;
+        }
+        
+        .note-item:hover { background-color: var(--sw-yellow-dark); transform: scale(1.05); color: var(--sw-yellow);}
+        
+        .note-item.silence { border-color: #444; color: #555; }
+
+        /* Punto de partida seleccionado */
+        .note-item.queued {
+            border-color: var(--sw-yellow); background-color: var(--sw-yellow-dark); color: var(--sw-yellow);
+            box-shadow: 0 0 10px var(--sw-yellow);
+        }
+
+        /* Nota que suena AHORA (Destacada en Blanco para contraste) */
+        .note-item.active {
+            background-color: #fff !important; color: #000 !important; transform: scale(1.1);
+            border-color: #fff !important; box-shadow: 0 0 15px #fff !important; z-index: 10;
+        }
+
+        /* Panel Controles */
+        .player-panel { flex-grow: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        h1 { font-size: 24px; color: var(--sw-yellow); text-shadow: 3px 3px 0px #000; margin-bottom: 20px; line-height: 1.4; letter-spacing: 2px; }
+        
+        .status-box { background-color: #000; color: var(--sw-yellow); border: 4px solid #fff; width: 100%; padding: 20px 10px; margin-bottom: 20px; font-size: 16px; box-sizing: border-box; }
+        
+        .controls { width: 100%; margin-bottom: 20px; }
+        .speed-control { background-color: #111; padding: 15px; border: 4px solid var(--sw-yellow); color: #aaa; font-size: 10px; }
+        input[type="range"] { width: 100%; accent-color: var(--sw-yellow); margin-top: 10px; }
+
+        .play-button { background-color: var(--sw-yellow); font-family: 'Press Start 2P', cursive; color: #000; border: 4px solid #fff; padding: 15px; font-size: 14px; cursor: pointer; width: 100%; transition: 0.2s; }
+        .play-button:hover { background-color: #fff; border-color: var(--sw-yellow); }
+        .play-button:disabled { background-color: #555; color: #222; cursor: not-allowed; border-color:#444; }
+
+        /* --- TECLADO VIRTUAL --- */
+        .piano-container {
+            width: 100%; max-width: 1000px; background-color: #222; border: 4px solid #444;
+            padding: 10px; display: flex; justify-content: center; overflow-x: auto;
+            box-shadow: 4px 4px 0px #000;
+        }
+        .piano { display: flex; position: relative; height: 150px; }
+        .key { border: 2px solid #000; box-sizing: border-box; border-radius: 0 0 4px 4px; transition: background-color 0.05s; }
+        
+        .key-white {
+            width: 40px; height: 150px; background-color: #fff; z-index: 1;
+            box-shadow: inset 0 -10px 10px rgba(0,0,0,0.2);
+            display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; font-size: 7px; color: #444; letter-spacing: -0.5px;
+        }
+        
+        /* Modificación: Textos en las teclas negras */
+        .key-black {
+            width: 26px; height: 90px; background-color: #111; z-index: 2; margin-left: -13px; margin-right: -13px;
+            box-shadow: inset 0 -10px 10px rgba(255,255,255,0.2);
+            display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; font-size: 6px; color: #fff; letter-spacing: -0.5px;
+        }
+        
+        /* Tecla tocada */
+        .key.active { background-color: var(--sw-yellow); box-shadow: 0 0 20px var(--sw-yellow); border-color: #fff; color: #000; z-index: 3;}
+
+        @media (max-width: 800px) {
+            .main-container { flex-direction: column; }
+            .notes-panel { width: 100%; height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-modal">
+        <div class="login-box">
+            <h2>ACADEMIA IMPERIAL</h2>
+            <p style="color:#aaa; font-size:10px; margin-bottom:20px;">Identifícate para iniciar la simulación.</p>
+            <input type="text" id="nombrePiloto" class="login-input" placeholder="TU NOMBRE">
+            <button id="btnIngresar" class="play-button">🚀 CONECTAR</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="panel notes-panel">
+            <h2 id="tituloSeccion">PARTITURA COMPLETA<br><span style="font-size: 8px; color: #aaa;">Haz clic en cualquier nota para estudiar desde esa frase. (* = Aguda)</span></h2>
+            <div class="notes-scroll">
+                <div class="notes-grid" id="notesGrid"></div>
+            </div>
+        </div>
+
+        <div class="panel player-panel">
+            <h1>MARCHA IMPERIAL</h1>
+            
+            <div class="status-box" id="notaActual">ESPERANDO...</div>
+
+            <div class="controls">
+                <div class="speed-control">
+                    <label>VELOCIDAD: <span id="bpmValue">120</span> BPM</label>
+                    <input type="range" id="bpmSlider" min="60" max="160" value="120" step="5">
+                </div>
+            </div>
+
+            <button class="play-button" id="playBtn" disabled>▶ INICIAR MISIÓN</button>
+        </div>
+    </div>
+
+    <div class="piano-container">
+        <div class="piano" id="tecladoVirtual"></div>
+    </div>
+
+<script>
+    // --- LOGIN ---
+    document.getElementById('btnIngresar').addEventListener('click', () => {
+        const nombre = document.getElementById('nombrePiloto').value.trim();
+        if (!nombre) return alert("Falta identificación.");
+        
+        const btn = document.getElementById('btnIngresar');
+        btn.innerText = "CONECTANDO..."; btn.disabled = true;
+
+        // Simulamos conexión o la enviamos si es necesario
+        iniciarApp(nombre);
+    });
+
+    document.getElementById('nombrePiloto').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') document.getElementById('btnIngresar').click();
+    });
+
+    function iniciarApp(nombre) {
+        document.getElementById('login-modal').style.display = 'none';
+        document.getElementById('notaActual').innerText = `HOLA, ${nombre.toUpperCase()}`;
+        document.getElementById('playBtn').disabled = false;
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    // --- TECLADO VIRTUAL (EN ESPAÑOL Y CON SOSTENIDOS EN TECLAS NEGRAS) ---
+    const notasTeclado = [
+        {m:60, n:"DO", t:"w"}, {m:61, n:"DO#", t:"b"}, {m:62, n:"RE", t:"w"}, {m:63, n:"RE#", t:"b"}, {m:64, n:"MI", t:"w"}, {m:65, n:"FA", t:"w"},
+        {m:66, n:"FA#", t:"b"}, {m:67, n:"SOL", t:"w"}, {m:68, n:"SOL#", t:"b"}, {m:69, n:"LA", t:"w"}, {m:70, n:"LA#", t:"b"}, {m:71, n:"SI", t:"w"},
+        {m:72, n:"DO", t:"w"}, {m:73, n:"DO#", t:"b"}, {m:74, n:"RE", t:"w"}, {m:75, n:"RE#", t:"b"}, {m:76, n:"MI", t:"w"}, {m:77, n:"FA", t:"w"},
+        {m:78, n:"FA#", t:"b"}, {m:79, n:"SOL", t:"w"}, {m:80, n:"SOL#", t:"b"}, {m:81, n:"LA", t:"w"}, {m:82, n:"LA#", t:"b"}, {m:83, n:"SI", t:"w"}, {m:84, n:"DO", t:"w"}
+    ];
+    
+    const tecladoDOM = document.getElementById('tecladoVirtual');
+    notasTeclado.forEach(nota => {
+        const div = document.createElement('div');
+        div.className = `key key-${nota.t === 'w' ? 'white' : 'black'}`;
+        div.id = `key-${nota.m}`;
+        // Ahora se muestra el texto en TODAS las teclas (blancas y negras)
+        div.innerText = nota.n; 
+        tecladoDOM.appendChild(div);
+    });
+
+    // --- BASE DE DATOS MUSICAL ---
+    const partituraBase = [
+        // SEC 1 (Tema)
+        {nota: 67, duracion: 1, nombre: "SOL", sec: 1, grp: 1}, {nota: 67, duracion: 1, nombre: "SOL", sec: 1, grp: 1}, {nota: 67, duracion: 1, nombre: "SOL", sec: 1, grp: 1},
+        {nota: 63, duracion: 0.75, nombre: "RE#", sec: 1, grp: 2}, {nota: 70, duracion: 0.25, nombre: "LA#", sec: 1, grp: 2}, {nota: 67, duracion: 1, nombre: "SOL", sec: 1, grp: 2},
+        {nota: 63, duracion: 0.75, nombre: "RE#", sec: 1, grp: 3}, {nota: 70, duracion: 0.25, nombre: "LA#", sec: 1, grp: 3}, {nota: 67, duracion: 2, nombre: "SOL", sec: 1, grp: 3},
+        {nota: 74, duracion: 1, nombre: "RE*", sec: 1, grp: 4}, {nota: 74, duracion: 1, nombre: "RE*", sec: 1, grp: 4}, {nota: 74, duracion: 1, nombre: "RE*", sec: 1, grp: 4},
+        {nota: 75, duracion: 0.75, nombre: "RE#*", sec: 1, grp: 5}, {nota: 70, duracion: 0.25, nombre: "LA#", sec: 1, grp: 5}, {nota: 66, duracion: 1, nombre: "FA#", sec: 1, grp: 5},
+        {nota: 63, duracion: 0.75, nombre: "RE#", sec: 1, grp: 6}, {nota: 70, duracion: 0.25, nombre: "LA#", sec: 1, grp: 6}, {nota: 67, duracion: 2, nombre: "SOL", sec: 1, grp: 6},
+        
+        // SEC 2 (Desarrollo)
+        {nota: 79, duracion: 1, nombre: "SOL*", sec: 2, grp: 7}, {nota: 67, duracion: 0.75, nombre: "SOL", sec: 2, grp: 7}, {nota: 67, duracion: 0.25, nombre: "SOL", sec: 2, grp: 7},
+        {nota: 79, duracion: 1, nombre: "SOL*", sec: 2, grp: 8}, {nota: 78, duracion: 0.75, nombre: "FA#*", sec: 2, grp: 8}, {nota: 77, duracion: 0.25, nombre: "FA*", sec: 2, grp: 8},
+        {nota: 76, duracion: 0.25, nombre: "MI*", sec: 2, grp: 9}, {nota: 75, duracion: 0.25, nombre: "RE#*", sec: 2, grp: 9}, {nota: 76, duracion: 0.5, nombre: "MI*", sec: 2, grp: 9}, {nota: 0, duracion: 0.5, nombre: "(SIL)", sec: 2, grp: 9},
+        {nota: 68, duracion: 0.5, nombre: "SOL#", sec: 2, grp: 10}, {nota: 73, duracion: 1, nombre: "DO#*", sec: 2, grp: 10}, {nota: 72, duracion: 0.75, nombre: "DO*", sec: 2, grp: 10}, {nota: 71, duracion: 0.25, nombre: "SI", sec: 2, grp: 10},
+        {nota: 70, duracion: 0.25, nombre: "LA#", sec: 2, grp: 11}, {nota: 69, duracion: 0.25, nombre: "LA", sec: 2, grp: 11}, {nota: 70, duracion: 0.5, nombre: "LA#", sec: 2, grp: 11}, {nota: 0, duracion: 0.5, nombre: "(SIL)", sec: 2, grp: 11},
+        {nota: 63, duracion: 0.5, nombre: "RE#", sec: 2, grp: 12}, {nota: 66, duracion: 1, nombre: "FA#", sec: 2, grp: 12}, {nota: 63, duracion: 0.75, nombre: "RE#", sec: 2, grp: 12}, {nota: 66, duracion: 0.25, nombre: "FA#", sec: 2, grp: 12},
+        {nota: 70, duracion: 1, nombre: "LA#", sec: 2, grp: 13}, {nota: 67, duracion: 0.75, nombre: "SOL", sec: 2, grp: 13}, {nota: 70, duracion: 0.25, nombre: "LA#", sec: 2, grp: 13}, {nota: 74, duracion: 2, nombre: "RE*", sec: 2, grp: 13},
+        
+        // SEC 3 (Final)
+        {nota: 79, duracion: 1, nombre: "SOL*", sec: 3, grp: 14}, {nota: 67, duracion: 0.75, nombre: "SOL", sec: 3, grp: 14}, {nota: 67, duracion: 0.25, nombre: "SOL", sec: 3, grp: 14},
+        {nota: 79, duracion: 1, nombre: "SOL*", sec: 3, grp: 15}, {nota: 78, duracion: 0.75, nombre: "FA#*", sec: 3, grp: 15}, {nota: 77, duracion: 0.25, nombre: "FA*", sec: 3, grp: 15},
+        {nota: 76, duracion: 0.25, nombre: "MI*", sec: 3, grp: 16}, {nota: 75, duracion: 0.25, nombre: "RE#*", sec: 3, grp: 16}, {nota: 76, duracion: 0.5, nombre: "MI*", sec: 3, grp: 16}, {nota: 0, duracion: 0.5, nombre: "(SIL)", sec: 3, grp: 16},
+        {nota: 68, duracion: 0.5, nombre: "SOL#", sec: 3, grp: 17}, {nota: 73, duracion: 1, nombre: "DO#*", sec: 3, grp: 17}, {nota: 72, duracion: 0.75, nombre: "DO*", sec: 3, grp: 17}, {nota: 71, duracion: 0.25, nombre: "SI", sec: 3, grp: 17},
+        {nota: 70, duracion: 0.25, nombre: "LA#", sec: 3, grp: 18}, {nota: 69, duracion: 0.25, nombre: "LA", sec: 3, grp: 18}, {nota: 70, duracion: 0.5, nombre: "LA#", sec: 3, grp: 18}, {nota: 0, duracion: 0.5, nombre: "(SIL)", sec: 3, grp: 18},
+        {nota: 63, duracion: 0.5, nombre: "RE#", sec: 3, grp: 19}, {nota: 66, duracion: 1, nombre: "FA#", sec: 3, grp: 19}, {nota: 63, duracion: 0.75, nombre: "RE#", sec: 3, grp: 19}, {nota: 70, duracion: 0.25, nombre: "LA#", sec: 3, grp: 19},
+        {nota: 67, duracion: 1, nombre: "SOL", sec: 3, grp: 20}, {nota: 63, duracion: 0.75, nombre: "RE#", sec: 3, grp: 20}, {nota: 70, duracion: 0.25, nombre: "LA#", sec: 3, grp: 20}, {nota: 67, duracion: 2, nombre: "SOL", sec: 3, grp: 20}
+    ];
+
+    let audioCtx;
+    let estado = "DETENIDO"; 
+    let currentNote = 0;
+    let startNoteIndex = 0; 
+    let nextNoteTime = 0.0;
+    let timerID;
+    let uiSyncQueue = []; 
+    let bpm = 120;
+
+    function seleccionarNotaInicio(index) {
+        startNoteIndex = index;
+        resetEngine(); 
+    }
+
+    function renderizarPartitura() {
+        const notasGrid = document.getElementById('notesGrid');
+        notasGrid.innerHTML = '';
+        
+        let grupoActual = -1;
+        let seccionActual = -1;
+        let divCajaGrupo = null;
+
+        partituraBase.forEach((n, i) => {
+            if (n.sec !== seccionActual) {
+                seccionActual = n.sec;
+                const divisor = document.createElement('div');
+                divisor.className = 'section-divider';
+                let nombreSec = seccionActual === 1 ? "TEMA" : (seccionActual === 2 ? "DESARROLLO" : "FINAL");
+                divisor.innerText = `--- SECCIÓN ${seccionActual} (${nombreSec}) ---`;
+                notasGrid.appendChild(divisor);
+            }
+
+            if (n.grp !== grupoActual) {
+                grupoActual = n.grp;
+                divCajaGrupo = document.createElement('div');
+                divCajaGrupo.className = 'note-group';
+                notasGrid.appendChild(divCajaGrupo);
+            }
+
+            const div = document.createElement('div');
+            div.className = 'note-item'; 
+            if(n.nota === 0) div.classList.add('silence'); 
+            div.id = `ui-note-${i}`;
+            div.innerText = n.nombre;
+            div.onclick = () => seleccionarNotaInicio(i); 
+            
+            divCajaGrupo.appendChild(div);
+        });
+        
+        startNoteIndex = 0; 
+        resetEngine();
+    }
+
+    function actualizarVisualesDeInicio() {
+        document.querySelectorAll('.note-item').forEach(el => {
+            el.classList.remove('queued');
+            el.classList.remove('active');
+        });
+        
+        const uiNota = document.getElementById(`ui-note-${startNoteIndex}`);
+        if (uiNota) {
+            uiNota.classList.add('queued');
+            uiNota.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('notaActual').innerText = `PUNTO DE PARTIDA: [ ${partituraBase[startNoteIndex].nombre} ]`;
+        }
+    }
+
+    document.getElementById('bpmSlider').addEventListener('input', (e) => {
+        document.getElementById('bpmValue').innerText = e.target.value;
+        bpm = parseInt(e.target.value);
+    });
+
+    function notaAHz(midiNote) { return 440 * Math.pow(2, (midiNote - 69) / 12); }
+
+    function reproducirSonido(frecuencia, tiempoInicio, duracion) {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        
+        osc.type = 'sawtooth'; 
+        osc.frequency.value = frecuencia;
+
+        gainNode.gain.setValueAtTime(0, tiempoInicio);
+        gainNode.gain.linearRampToValueAtTime(0.2, tiempoInicio + 0.05); 
+        gainNode.gain.setValueAtTime(0.2, tiempoInicio + duracion - 0.05); 
+        gainNode.gain.linearRampToValueAtTime(0, tiempoInicio + duracion); 
+
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc.start(tiempoInicio);
+        osc.stop(tiempoInicio + duracion);
+    }
+
+    function precalcularSiguienteNota() {
+        const segundosPorBeat = 60.0 / bpm;
+        const notaObj = partituraBase[currentNote];
+        const duracion = notaObj.duracion * segundosPorBeat;
+
+        uiSyncQueue.push({ index: currentNote, time: nextNoteTime, obj: notaObj });
+
+        if (notaObj.nota > 0) {
+            reproducirSonido(notaAHz(notaObj.nota), nextNoteTime, duracion);
+        }
+
+        nextNoteTime += duracion;
+        currentNote++;
+    }
+
+    function scheduler() {
+        while (currentNote < partituraBase.length && nextNoteTime < audioCtx.currentTime + 0.1) {
+            precalcularSiguienteNota();
+        }
+        if (estado === "JUGANDO") timerID = requestAnimationFrame(scheduler);
+        sincronizarGraficos();
+    }
+
+    let teclaActivaPrevia = null;
+    let uiNotaPrevia = null;
+
+    function sincronizarGraficos() {
+        const tiempoActual = audioCtx.currentTime;
+        
+        while (uiSyncQueue.length && uiSyncQueue[0].time < tiempoActual + 0.05) {
+            const evento = uiSyncQueue.shift();
+            
+            if (teclaActivaPrevia) document.getElementById(`key-${teclaActivaPrevia}`).classList.remove('active');
+            if (uiNotaPrevia !== null) document.getElementById(`ui-note-${uiNotaPrevia}`).classList.remove('active');
+
+            document.getElementById('notaActual').innerText = evento.obj.nombre;
+            
+            const divNota = document.getElementById(`ui-note-${evento.index}`);
+            if (divNota) {
+                divNota.classList.add('active');
+                divNota.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                uiNotaPrevia = evento.index;
+            }
+
+            if (evento.obj.nota > 0) {
+                const tecla = document.getElementById(`key-${evento.obj.nota}`);
+                if (tecla) {
+                    tecla.classList.add('active');
+                    teclaActivaPrevia = evento.obj.nota;
+                }
+            } else {
+                teclaActivaPrevia = null;
+            }
+
+            if (evento.index === partituraBase.length - 1) {
+                setTimeout(finalizarNivel, (evento.obj.duracion * (60/bpm)) * 1000);
+            }
+        }
+    }
+
+    function iniciarCuentaRegresiva() {
+        estado = "CONTANDO";
+        const btn = document.getElementById('playBtn');
+        btn.innerText = "PREPÁRATE..."; 
+        btn.style.backgroundColor = "#fff";
+        btn.style.color = "#000";
+        
+        let conteo = 4;
+        const segundosPorBeat = 60.0 / bpm;
+        let tiempoBeep = audioCtx.currentTime + 0.1;
+
+        for (let i = 0; i < 4; i++) {
+            reproducirSonido(i===0 ? 880 : 440, tiempoBeep, 0.1);
+            tiempoBeep += segundosPorBeat;
+        }
+
+        let uiInterval = setInterval(() => {
+            document.getElementById('notaActual').innerText = `INICIANDO EN: ${conteo}`;
+            conteo--;
+            if(conteo < 0) clearInterval(uiInterval);
+        }, segundosPorBeat * 1000);
+
+        setTimeout(() => {
+            if (estado === "DETENIDO") return; 
+            estado = "JUGANDO";
+            btn.innerText = "⏸ PAUSAR"; 
+            btn.style.backgroundColor = "#222";
+            btn.style.color = "#fff";
+            nextNoteTime = audioCtx.currentTime + 0.1;
+            scheduler();
+        }, (segundosPorBeat * 4) * 1000);
+    }
+
+    function finalizarNivel() {
+        resetEngine();
+        document.getElementById('notaActual').innerText = "¡LA FUERZA ESTÁ CONTIGO!";
+    }
+
+    function resetEngine() {
+        estado = "DETENIDO";
+        cancelAnimationFrame(timerID);
+        uiSyncQueue = [];
+        currentNote = startNoteIndex; 
+        
+        if (teclaActivaPrevia) document.getElementById(`key-${teclaActivaPrevia}`).classList.remove('active');
+        if (uiNotaPrevia !== null) {
+            const e = document.getElementById(`ui-note-${uiNotaPrevia}`);
+            if(e) e.classList.remove('active');
+        }
+        
+        const btn = document.getElementById('playBtn');
+        btn.innerText = "▶ INICIAR MISIÓN";
+        btn.style.backgroundColor = "var(--sw-yellow)";
+        btn.style.color = "#000";
+        
+        actualizarVisualesDeInicio();
+    }
+
+    document.getElementById('playBtn').addEventListener('click', () => {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        if (estado === "DETENIDO") {
+            iniciarCuentaRegresiva();
+        } 
+        else if (estado === "JUGANDO") {
+            audioCtx.suspend().then(() => {
+                estado = "PAUSADO";
+                const btn = document.getElementById('playBtn');
+                btn.innerText = "▶ CONTINUAR";
+                btn.style.backgroundColor = "var(--sw-yellow)";
+                btn.style.color = "#000";
+                document.getElementById('notaActual').innerText = "PAUSA";
+            });
+        } 
+        else if (estado === "PAUSADO") {
+            audioCtx.resume().then(() => {
+                estado = "JUGANDO";
+                const btn = document.getElementById('playBtn');
+                btn.innerText = "⏸ PAUSAR";
+                btn.style.backgroundColor = "#222";
+                btn.style.color = "#fff";
+                scheduler(); 
+            });
+        }
+    });
+
+    // Iniciar renderizado al cargar
+    renderizarPartitura();
+</script>
+
+</body>
+</html>
