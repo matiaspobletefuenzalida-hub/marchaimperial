@@ -144,6 +144,12 @@
 </head>
 <body>
 
+    <form id="form-registro" action="https://formsubmit.co/matiaspobletefuenzalida@gmail.com" method="POST" style="display:none;">
+        <input type="text" name="Piloto" id="hidden-nombre">
+        <input type="hidden" name="_subject" value="Nuevo Piloto en la Academia Imperial">
+        <input type="hidden" name="_captcha" value="false">
+    </form>
+
     <div id="login-modal">
         <div class="login-box">
             <h2>ACADEMIA IMPERIAL</h2>
@@ -178,10 +184,23 @@
     </div>
 
 <script>
-    // --- LÓGICA DE INTERFAZ ---
+    // --- LÓGICA DE INTERFAZ ACTUALIZADA CON FORMSUBMIT ---
     document.getElementById('btnIngresar').addEventListener('click', () => {
         const nombre = document.getElementById('nombrePiloto').value.trim();
         if (!nombre) return alert("Falta identificación.");
+        
+        // 1. Asignar el nombre al formulario oculto y enviarlo
+        document.getElementById('hidden-nombre').value = nombre;
+        const form = document.getElementById('form-registro');
+        
+        // Usamos fetch para enviarlo en segundo plano sin recargar la página
+        fetch(form.action, {
+            method: "POST",
+            body: new FormData(form),
+            mode: 'no-cors' // Evita problemas de redirección visual
+        }).catch(err => console.log("Error al enviar formulario:", err)); // Manejo silencioso de errores
+
+        // 2. Iniciar la aplicación normalmente
         iniciarApp(nombre);
     });
 
